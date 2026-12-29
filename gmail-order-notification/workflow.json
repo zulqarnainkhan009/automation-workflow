@@ -1,0 +1,130 @@
+{
+  "name": "My workflow 6",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1808,
+        -384
+      ],
+      "id": "8962a7da-e577-4a33-ab77-33f6de0b6d0d",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "473620c6-58e5-4e72-9ff6-c25992e618ab",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "order",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1536,
+        -304
+      ],
+      "id": "dabcac92-e28a-486d-9932-32aff4411ee4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-mail@example.com",
+        "subject": "neew order",
+        "emailType": "text",
+        "message": "=A new order has come\n{{ $('Gmail Trigger').item.json.headers.from }}\n{{ $json.subject }}\ndetails of the orde\n{{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        -1280,
+        -384
+      ],
+      "id": "cc223e08-aa55-4d9f-8732-15f22ac29a5a",
+      "name": "Send a message",
+      "webhookId": "49b23dfd-e742-430e-81e8-85a4bfd79ed1",
+      "credentials": {
+        "gmailOAuth2": {
+         "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+         "name": "Gmail account"
+  }
+}
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a6e7cd7e-d53d-4bc6-b59e-e0712bafe3a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04838ab8ba452c7e6cf9ca5d7d81d147f536b8d1626946e2e8f04dc2ebb93b48"
+  },
+  "nodeGroups": [],
+  "id": "pxYZ0WZVtIo1Lk48",
+  "tags": []
+}
