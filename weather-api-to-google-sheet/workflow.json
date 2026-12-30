@@ -1,0 +1,216 @@
+{
+  "name": "05-Weather APi to Sheet",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -352,
+        -32
+      ],
+      "id": "0eb079e2-a4e1-4cb1-97de-fef2d94b815b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=34.008&longitude=71.5785&current=temperature_2m,wind_speed_10m,relative_humidity_2m&timezone=auto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "a0e345af-01ca-43ed-a783-e9a55ec2765d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18308290-afb9-4227-bf5c-1a19de9cb465",
+              "name": "temperature",
+              "value": "={{ $('HTTP Request').item.json.current.temperature_2m }}",
+              "type": "number"
+            },
+            {
+              "id": "72425d9f-cfbd-472d-b21b-7c5c900f6c72",
+              "name": "time",
+              "value": "={{ $('HTTP Request').item.json.current.time }}",
+              "type": "string"
+            },
+            {
+              "id": "cf8e23d6-16ab-417e-879b-9ec122147117",
+              "name": "humidity",
+              "value": "={{ $('HTTP Request').item.json.current.relative_humidity_2m }}",
+              "type": "number"
+            },
+            {
+              "id": "a329fd2e-0a96-4bf1-a8ce-539a57e9c498",
+              "name": "wind_speed",
+              "value": "={{ $('HTTP Request').item.json.current.wind_speed_10m }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        0
+      ],
+      "id": "502062d8-e54d-439a-adef-fc55c4d35f09",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-yhGrrhiucYcK8aWOTIQJC_4trsnIGk1Tf1x5AHU_tk",
+          "mode": "list",
+          "cachedResultName": "Weather log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-yhGrrhiucYcK8aWOTIQJC_4trsnIGk1Tf1x5AHU_tk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-yhGrrhiucYcK8aWOTIQJC_4trsnIGk1Tf1x5AHU_tk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "temperature ": "={{ $json.temperature }}",
+            "time": "={{ $json.time }}",
+            "wind_speed": "={{ $json.wind_speed }}",
+            "humidity ": "={{ $json.humidity }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "temperature ",
+              "displayName": "temperature ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "humidity ",
+              "displayName": "humidity ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "wind_speed",
+              "displayName": "wind_speed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        -64
+      ],
+      "id": "38bfade2-d71a-4c88-beb3-44f76975aef9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8v9HFZARRrCJixzE",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f37cab9a-279d-415e-8180-57b9c4d4b76a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04838ab8ba452c7e6cf9ca5d7d81d147f536b8d1626946e2e8f04dc2ebb93b48"
+  },
+  "nodeGroups": [],
+  "id": "aSysSiLmhnrYfrPg",
+  "tags": []
+}
