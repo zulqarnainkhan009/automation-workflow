@@ -1,0 +1,182 @@
+{
+  "name": "invoice or Expense Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Expense Approval Request",
+        "formDescription": "fill this form to request approval for an invoice or expense",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Requester", "requiredField": true },
+            { "fieldLabel": "Amount", "fieldType": "number", "requiredField": true },
+            { "fieldLabel": "Purpose", "requiredField": true }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [-464, -48],
+      "id": "5a78856d-0a29-493d-bd3f-dcf8e8a8150c",
+      "name": "On form submission",
+      "webhookId": "PASTE_YOUR_WEBHOOK_ID_HERE"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 4 },
+          "conditions": [
+            {
+              "id": "c6c873dd-3d31-424f-99e4-ac30866a47e2",
+              "leftValue": "={{ $json.Amount }}",
+              "rightValue": 5000,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [-304, -32],
+      "id": "b9fd7c9e-8fb4-477a-874d-51730e462dd7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "paste-manager-email-here@example.com",
+        "subject": "Expense Approval Needed",
+        "message": "=Hello Manager ,\nA new expense request has been submitted\nRequester: {{ $('On form submission').item.json.Requester }}\nAmount:{{ $('On form submission').item.json.Amount }}\nPurpose:{{ $('On form submission').item.json.Purpose }}",
+        "approvalOptions": { "values": { "approvalType": "double" } },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [-128, 144],
+      "id": "4f089768-5a22-44e9-95e6-04ef1d039f8d",
+      "name": "Send message and wait for response",
+      "webhookId": "PASTE_YOUR_WEBHOOK_ID_HERE",
+      "credentials": {
+        "gmailOAuth2": { "id": "PASTE_YOUR_CREDENTIAL_ID_HERE", "name": "Paste your account name here" }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "paste-director-email-here@example.com",
+        "subject": "Expense Approval Needed",
+        "message": "=Hello Director ,\nA new expense request has been submitted\nRequester: {{ $('On form submission').item.json.Requester }}\nAmount:{{ $('On form submission').item.json.Amount }}\nPurpose:{{ $('On form submission').item.json.Purpose }}",
+        "approvalOptions": { "values": { "approvalType": "double" } },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [-48, -64],
+      "id": "b58c0704-afa4-4fe7-96f3-a7c65c6489f9",
+      "name": "Send message and wait for response1",
+      "webhookId": "PASTE_YOUR_WEBHOOK_ID_HERE",
+      "credentials": {
+        "gmailOAuth2": { "id": "PASTE_YOUR_CREDENTIAL_ID_HERE", "name": "Paste your account name here" }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 4 },
+          "conditions": [
+            {
+              "id": "7d33a65e-a2e1-4fae-b47d-751603357984",
+              "leftValue": false,
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [160, 48],
+      "id": "fd24a80b-d0d4-42de-bf20-00366be7be14",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE",
+          "mode": "list",
+          "cachedResultName": "Expense Tracker",
+          "cachedResultUrl": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Requester": "={{ $('On form submission').item.json.Requester }}",
+            "Amount": "={{ $('On form submission').item.json.Amount }}",
+            "Purpose": "={{ $('On form submission').item.json.Purpose }}",
+            "Date": "={{ $('On form submission').item.json.submittedAt }}",
+            "Approved by": "={{ $('On form submission').item.json.Amount > 5000 ? 'Director' : 'Manager' }}",
+            "Status": "Approved"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Date", "displayName": "Date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "Requester", "displayName": "Requester", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "Amount", "displayName": "Amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "Purpose", "displayName": "Purpose", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "Status", "displayName": "Status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "Approved by", "displayName": "Approved by", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [384, -48],
+      "id": "239991b9-d603-4487-ada3-526907986cba",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "PASTE_YOUR_CREDENTIAL_ID_HERE", "name": "Paste your account name here" }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": { "main": [[{ "node": "If", "type": "main", "index": 0 }]] },
+    "If": {
+      "main": [
+        [{ "node": "Send message and wait for response1", "type": "main", "index": 0 }],
+        [{ "node": "Send message and wait for response", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send message and wait for response": { "main": [[{ "node": "If1", "type": "main", "index": 0 }]] },
+    "Send message and wait for response1": { "main": [[{ "node": "If1", "type": "main", "index": 0 }]] },
+    "If1": {
+      "main": [
+        [{ "node": "Append row in sheet", "type": "main", "index": 0 }],
+        [{ "node": "Append row in sheet", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "binaryMode": "separate" },
+  "versionId": "PASTE_YOUR_VERSION_ID_HERE",
+  "meta": { "templateCredsSetupCompleted": true, "instanceId": "PASTE_YOUR_INSTANCE_ID_HERE" },
+  "nodeGroups": [],
+  "id": "PASTE_YOUR_WORKFLOW_ID_HERE",
+  "tags": []
+}
