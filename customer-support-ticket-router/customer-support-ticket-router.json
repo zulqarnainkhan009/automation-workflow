@@ -1,0 +1,186 @@
+{
+  "name": "Customer Support Ticket Router",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Support Request",
+        "formDescription": "Tell us your problem and we will send it to the right team.",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Name", "requiredField": true },
+            { "fieldLabel": "Email", "fieldType": "email", "requiredField": true },
+            { "fieldLabel": "Message", "fieldType": "textarea", "requiredField": true }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [-416, -64],
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 4 },
+                "conditions": [
+                  {
+                    "leftValue": "={{ /refund|payment|bill|charged|invoice/.test($json.Message.toLowerCase()) }}",
+                    "rightValue": "",
+                    "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Billing"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 4 },
+                "conditions": [
+                  {
+                    "leftValue": "={{ /error|login|password|crash|not working/.test($json.Message.toLowerCase()) }}",
+                    "rightValue": "",
+                    "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Technical"
+            }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [-256, -64],
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "list", "cachedResultName": "Support Tickets" },
+        "sheetName": { "__rl": true, "value": "Billing", "mode": "name", "cachedResultName": "Billing" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Message": "={{ $('On form submission').item.json.Message }}",
+            "Status": "New"
+          },
+          "matchingColumns": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [-96, -304],
+      "name": "Sheets - Billing"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "list", "cachedResultName": "Support Tickets" },
+        "sheetName": { "__rl": true, "value": "Technical", "mode": "name", "cachedResultName": "Technical" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Message": "={{ $('On form submission').item.json.Message }}",
+            "Status": "New"
+          },
+          "matchingColumns": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [32, -144],
+      "name": "Sheets - Technical"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "list", "cachedResultName": "Support Tickets" },
+        "sheetName": { "__rl": true, "value": "General", "mode": "name", "cachedResultName": "General" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Message": "={{ $('On form submission').item.json.Message }}",
+            "Status": "New"
+          },
+          "matchingColumns": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [32, 80],
+      "name": "Sheets - General"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "We received your billing request",
+        "emailType": "text",
+        "message": "Hello, Thank you for contacting us. We have received your billing request and our billing team will reply soon.",
+        "options": { "appendAttribution": false }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [256, -384],
+      "name": "Gmail - Billing"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "We received your technical request",
+        "emailType": "text",
+        "message": "Hello, Thank you for contacting us. We have received your technical request and our technical team will reply soon.",
+        "options": { "appendAttribution": false }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [256, -144],
+      "name": "Gmail - Technical"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "We received your request",
+        "emailType": "text",
+        "message": "Hello, Thank you for contacting us. We have received your request and our support team will reply soon.",
+        "options": { "appendAttribution": false }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [240, 80],
+      "name": "Gmail - General"
+    }
+  ],
+  "connections": {
+    "On form submission": { "main": [[{ "node": "Switch", "type": "main", "index": 0 }]] },
+    "Switch": {
+      "main": [
+        [{ "node": "Sheets - Billing", "type": "main", "index": 0 }],
+        [{ "node": "Sheets - Technical", "type": "main", "index": 0 }],
+        [{ "node": "Sheets - General", "type": "main", "index": 0 }]
+      ]
+    },
+    "Sheets - Billing": { "main": [[{ "node": "Gmail - Billing", "type": "main", "index": 0 }]] },
+    "Sheets - Technical": { "main": [[{ "node": "Gmail - Technical", "type": "main", "index": 0 }]] },
+    "Sheets - General": { "main": [[{ "node": "Gmail - General", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
